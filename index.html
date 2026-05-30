@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 20 — Feranmi Dara</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600;700&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --deep-purple: #1a0a2e;
+    --royal-purple: #3d1a6e;
+    --mid-purple: #6b3fa0;
+    --light-purple: #b48fd8;
+    --gold: #d4a843;
+    --gold-light: #f0c96a;
+    --gold-pale: #fde9a2;
+    --jewel-red: #8b1a4a;
+    --jewel-teal: #0d5c63;
+    --cream: #fdf6ec;
+    --white: #ffffff;
+    --text-light: rgba(253,233,162,0.85);
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--deep-purple); color: var(--cream); font-family: 'Lato', sans-serif; font-weight: 300; overflow-x: hidden; }
+  #stars-canvas { position: fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; }
+
+  nav {
+    position: fixed; top:0; left:0; right:0; z-index:100;
+    display: flex; justify-content: center; gap: 1.4rem; flex-wrap: wrap;
+    padding: 1rem 2rem;
+    background: linear-gradient(to bottom, rgba(26,10,46,0.97), transparent);
+    backdrop-filter: blur(6px);
+  }
+  nav a { color: var(--gold-pale); text-decoration: none; font-family:'Cinzel',serif; font-size:0.58rem; letter-spacing:0.18em; text-transform:uppercase; opacity:0.7; transition: opacity 0.3s, color 0.3s; }
+  nav a:hover { opacity:1; color:var(--gold-light); }
+
+  section { position:relative; z-index:1; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:7rem 2rem 5rem; }
+  .divider { width:120px; height:1px; background:linear-gradient(to right,transparent,var(--gold),transparent); margin:1.5rem auto; }
+  .section-label { font-family:'Cinzel',serif; font-size:0.65rem; letter-spacing:0.3em; text-transform:uppercase; color:var(--gold); opacity:0.8; margin-bottom:0.5rem; }
+
+  /* HERO */
+  #hero { background: radial-gradient(ellipse at 60% 40%,#3d1a6e55 0%,transparent 60%), radial-gradient(ellipse at 20% 80%,#8b1a4a33 0%,transparent 50%), linear-gradient(160deg,#1a0a2e 0%,#0d0618 100%); text-align:center; }
+  .hero-chapter { font-family:'Cinzel',serif; font-size:clamp(0.7rem,1.5vw,0.85rem); letter-spacing:0.5em; color:var(--gold); text-transform:uppercase; opacity:0; animation:fadeUp 1s ease 0.3s forwards; }
+  .hero-name { font-family:'Cormorant Garamond',serif; font-size:clamp(3rem,9vw,7rem); font-weight:300; line-height:1; color:var(--white); margin:0.3rem 0; opacity:0; animation:fadeUp 1s ease 0.6s forwards; }
+  .hero-name span { font-style:italic; color:var(--gold-light); display:block; font-size:clamp(1.8rem,5vw,4rem); font-weight:300; letter-spacing:0.05em; margin-top:0.2rem; }
+  .hero-date { font-family:'Cinzel',serif; font-size:0.75rem; letter-spacing:0.4em; color:var(--light-purple); margin:1.5rem 0; opacity:0; animation:fadeUp 1s ease 0.9s forwards; }
+  .hero-quote { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:clamp(1.1rem,2.5vw,1.5rem); color:var(--text-light); max-width:520px; line-height:1.7; opacity:0; animation:fadeUp 1s ease 1.2s forwards; }
+  .hero-scroll { margin-top:4rem; display:flex; flex-direction:column; align-items:center; gap:0.4rem; opacity:0; animation:fadeUp 1s ease 2s forwards; }
+  .scroll-text { font-size:0.6rem; letter-spacing:0.3em; color:var(--gold); text-transform:uppercase; }
+  .scroll-line { width:1px; height:50px; background:linear-gradient(to bottom,var(--gold),transparent); animation:scrollPulse 2s ease-in-out infinite; }
+
+  /* ABOUT */
+  #about { background:linear-gradient(160deg,#0d0618 0%,#1a0a2e 50%,#200c35 100%); }
+  .about-grid { display:grid; grid-template-columns:1fr 1fr; gap:4rem; max-width:900px; width:100%; align-items:center; }
+  .about-text h2 { font-family:'Cormorant Garamond',serif; font-size:clamp(2.2rem,5vw,3.5rem); font-weight:300; line-height:1.2; color:var(--white); margin-bottom:1rem; }
+  .about-text h2 em { color:var(--gold-light); font-style:italic; }
+  .about-text p { font-size:0.95rem; line-height:2; color:rgba(253,233,162,0.7); margin-bottom:1rem; }
+  .about-facts { display:flex; flex-direction:column; gap:1rem; }
+  .fact-item { border-left:2px solid var(--gold); padding:0.8rem 1.2rem; background:rgba(212,168,67,0.05); border-radius:0 8px 8px 0; transition:background 0.3s; }
+  .fact-item:hover { background:rgba(212,168,67,0.12); }
+  .fact-label { font-family:'Cinzel',serif; font-size:0.6rem; letter-spacing:0.25em; color:var(--gold); text-transform:uppercase; margin-bottom:0.2rem; }
+  .fact-value { font-family:'Cormorant Garamond',serif; font-size:1.15rem; color:var(--cream); font-style:italic; }
+
+  /* MEDIA GALLERY */
+  #media { background:radial-gradient(ellipse at 50% 30%,#6b3fa022 0%,transparent 60%), linear-gradient(160deg,#1a0a2e 0%,#0d0618 100%); }
+  .media-title { text-align:center; margin-bottom:2rem; }
+  .media-title h2 { font-family:'Cormorant Garamond',serif; font-size:clamp(2rem,4vw,3rem); font-weight:300; color:var(--white); }
+  .media-type-tabs { display:flex; gap:0.8rem; justify-content:center; margin-bottom:1.2rem; }
+  .mtype-btn { padding:0.5rem 1.5rem; background:transparent; border:1px solid rgba(212,168,67,0.25); border-radius:50px; color:rgba(253,233,162,0.5); font-family:'Cinzel',serif; font-size:0.6rem; letter-spacing:0.2em; text-transform:uppercase; cursor:pointer; transition:all 0.3s; }
+  .mtype-btn.active, .mtype-btn:hover { background:rgba(212,168,67,0.15); border-color:var(--gold); color:var(--gold-light); }
+  .media-cat-tabs { display:flex; gap:0.6rem; flex-wrap:wrap; justify-content:center; margin-bottom:2rem; }
+  .mcat-btn { padding:0.4rem 1rem; background:transparent; border:1px solid rgba(212,168,67,0.15); border-radius:50px; color:rgba(253,233,162,0.4); font-family:'Lato',sans-serif; font-size:0.7rem; letter-spacing:0.1em; cursor:pointer; transition:all 0.3s; }
+  .mcat-btn.active, .mcat-btn:hover { background:rgba(107,63,160,0.2); border-color:var(--mid-purple); color:var(--light-purple); }
+  .media-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; max-width:860px; width:100%; }
+  .media-slot { aspect-ratio:1; border:2px dashed rgba(212,168,67,0.2); border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; position:relative; overflow:hidden; transition:all 0.3s; background:rgba(107,63,160,0.07); }
+  .media-slot:hover { border-color:rgba(212,168,67,0.5); background:rgba(107,63,160,0.15); }
+  .media-slot img { width:100%; height:100%; object-fit:cover; border-radius:12px; position:absolute; top:0; left:0; }
+  .media-slot video { width:100%; height:100%; object-fit:cover; border-radius:12px; position:absolute; top:0; left:0; }
+  .upload-prompt { display:flex; flex-direction:column; align-items:center; gap:0.5rem; pointer-events:none; }
+  .upload-icon { font-size:2rem; opacity:0.4; }
+  .upload-label { font-family:'Cinzel',serif; font-size:0.55rem; letter-spacing:0.2em; color:rgba(253,233,162,0.4); text-transform:uppercase; }
+  .media-caption { position:absolute; bottom:0; left:0; right:0; background:rgba(26,10,46,0.88); border:none; border-top:1px solid rgba(212,168,67,0.2); color:var(--cream); font-family:'Cormorant Garamond',serif; font-style:italic; font-size:0.85rem; text-align:center; padding:0.4rem 0.5rem; outline:none; display:none; }
+  .media-caption::placeholder { color:rgba(253,233,162,0.3); }
+  .remove-media { position:absolute; top:6px; right:6px; width:24px; height:24px; background:rgba(139,26,74,0.85); border:none; border-radius:50%; color:white; font-size:0.75rem; cursor:pointer; display:none; align-items:center; justify-content:center; z-index:2; }
+  .media-slot:hover .remove-media { display:flex; }
+  .video-play-icon { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:2.5rem; opacity:0.85; pointer-events:none; z-index:1; }
+  .file-input-hidden { display:none; }
+
+  /* TIMELINE */
+  #timeline { background:radial-gradient(ellipse at 80% 20%,#6b3fa022 0%,transparent 50%), linear-gradient(160deg,#200c35 0%,#0d0618 100%); }
+  .timeline-title { text-align:center; margin-bottom:3rem; }
+  .timeline-title h2 { font-family:'Cormorant Garamond',serif; font-size:clamp(2rem,4vw,3rem); font-weight:300; color:var(--white); }
+  .timeline-wrap { position:relative; max-width:700px; width:100%; }
+  .timeline-line { position:absolute; left:50%; top:0; bottom:0; width:1px; background:linear-gradient(to bottom,transparent,var(--gold) 10%,var(--gold) 90%,transparent); transform:translateX(-50%); }
+  .tl-item { display:flex; align-items:flex-start; gap:2rem; margin-bottom:2.5rem; position:relative; }
+  .tl-item:nth-child(odd) { flex-direction:row-reverse; text-align:right; }
+  .tl-dot { position:absolute; left:50%; transform:translateX(-50%); width:12px; height:12px; border-radius:50%; background:var(--gold); border:2px solid var(--deep-purple); box-shadow:0 0 12px var(--gold); margin-top:5px; flex-shrink:0; }
+  .tl-content { width:calc(50% - 2rem); padding:1rem 1.2rem; background:rgba(212,168,67,0.05); border:1px solid rgba(212,168,67,0.15); border-radius:8px; transition:all 0.3s; }
+  .tl-content:hover { border-color:rgba(212,168,67,0.4); background:rgba(212,168,67,0.1); }
+  .tl-year { font-family:'Cinzel',serif; font-size:0.65rem; letter-spacing:0.25em; color:var(--gold); margin-bottom:0.3rem; }
+  .tl-event { font-family:'Cormorant Garamond',serif; font-size:1.1rem; color:var(--white); font-style:italic; margin-bottom:0.2rem; }
+  .tl-note { font-size:0.82rem; color:rgba(253,233,162,0.6); line-height:1.6; }
+
+  /* 20 THINGS */
+  #things { background:linear-gradient(160deg,#0d0618 0%,#1a0a2e 100%); }
+  .things-title { text-align:center; margin-bottom:3rem; }
+  .things-title h2 { font-family:'Cormorant Garamond',serif; font-size:clamp(2rem,4vw,3rem); font-weight:300; color:var(--white); }
+  .things-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:1.2rem; max-width:900px; width:100%; }
+  .thing-card { padding:1.2rem 1.4rem; background:linear-gradient(135deg,rgba(107,63,160,0.15),rgba(212,168,67,0.07)); border:1px solid rgba(212,168,67,0.12); border-radius:12px; display:flex; gap:1rem; align-items:flex-start; transition:all 0.3s; }
+  .thing-card:hover { transform:translateY(-3px); border-color:rgba(212,168,67,0.35); }
+  .thing-num { font-family:'Cinzel',serif; font-size:1.4rem; color:var(--gold); opacity:0.5; line-height:1; min-width:28px; }
+  .thing-text { font-family:'Cormorant Garamond',serif; font-size:1.05rem; color:var(--cream); line-height:1.6; }
+  .thing-text strong { display:block; color:var(--gold-light); font-size:0.65rem; font-family:'Lato',sans-serif; letter-spacing:0.2em; text-transform:uppercase; margin-bottom:0.2rem; font-weight:400; }
+
+  /* NAME MEANING */
+  #name-meaning { background:radial-gradient(ellipse at 60% 40%,#3d1a6e33 0%,transparent 60%), linear-gradient(160deg,#0d0618 0%,#200c35 100%); text-align:center; }
+  .name-cards { display:flex; flex-direction:column; gap:2rem; max-width:640px; width:100%; }
+  .name-card { padding:2rem 2.5rem; border:1px solid rgba(212,168,67,0.18); border-radius:20px; background:rgba(107,63,160,0.08); position:relative; overflow:hidden; text-align:left; transition:border-color 0.3s; }
+  .name-card::before { content:''; position:absolute; top:0; left:0; width:4px; height:100%; background:linear-gradient(to bottom,var(--gold),var(--mid-purple)); }
+  .name-card:hover { border-color:rgba(212,168,67,0.35); }
+  .name-word { font-family:'Cinzel',serif; font-size:0.65rem; letter-spacing:0.35em; color:var(--gold); text-transform:uppercase; margin-bottom:0.5rem; }
+  .name-big { font-family:'Cormorant Garamond',serif; font-size:clamp(2rem,5vw,3.5rem); font-weight:300; color:var(--white); line-height:1; margin-bottom:0.5rem; }
+  .name-meaning-text { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.1rem; color:rgba(253,233,162,0.7); line-height:1.7; }
+  .name-origin { font-family:'Lato',sans-serif; font-size:0.75rem; color:var(--light-purple); margin-top:0.5rem; letter-spacing:0.08em; }
+
+  /* FAITH */
+  #faith { background:radial-gradient(ellipse at 30% 60%,#8b1a4a22 0%,transparent 50%), linear-gradient(160deg,#1a0a2e 0%,#0d0618 100%); text-align:center; }
+  .faith-verse { font-family:'Cormorant Garamond',serif; font-size:clamp(1.5rem,3.5vw,2.5rem); font-style:italic; font-weight:300; color:var(--white); max-width:680px; line-height:1.65; margin-bottom:1rem; }
+  .faith-ref { font-family:'Cinzel',serif; font-size:0.75rem; letter-spacing:0.3em; color:var(--gold); text-transform:uppercase; margin-bottom:3rem; }
+  .ebenezer { font-family:'Cormorant Garamond',serif; font-size:clamp(1.8rem,4vw,3rem); font-weight:600; color:var(--gold-light); letter-spacing:0.1em; }
+  .ebenezer-sub { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.1rem; color:rgba(253,233,162,0.6); margin-top:0.3rem; }
+
+  /* GOALS */
+  #goals { background:linear-gradient(160deg,#0d0618 0%,#200c35 100%); }
+  .goals-wrap { max-width:800px; width:100%; }
+  .goals-title { text-align:center; margin-bottom:3rem; }
+  .goals-title h2 { font-family:'Cormorant Garamond',serif; font-size:clamp(2rem,4vw,3rem); font-weight:300; color:var(--white); }
+  .goals-cols { display:grid; grid-template-columns:1fr 1fr; gap:2rem; }
+  .goal-category { padding:1.5rem; border:1px solid rgba(212,168,67,0.15); border-radius:16px; background:rgba(107,63,160,0.08); }
+  .goal-cat-label { font-family:'Cinzel',serif; font-size:0.65rem; letter-spacing:0.3em; color:var(--gold); text-transform:uppercase; margin-bottom:1rem; display:flex; align-items:center; gap:0.5rem; }
+  .goal-cat-label::after { content:''; flex:1; height:1px; background:rgba(212,168,67,0.25); }
+  .goal-list { list-style:none; }
+  .goal-list li { font-family:'Cormorant Garamond',serif; font-size:1rem; color:var(--cream); padding:0.5rem 0; border-bottom:1px solid rgba(255,255,255,0.05); display:flex; align-items:center; gap:0.7rem; line-height:1.5; }
+  .goal-list li::before { content:'◈'; color:var(--gold); font-size:0.5rem; flex-shrink:0; }
+
+  /* FAVORITES */
+  #favorites { background:radial-gradient(ellipse at 70% 30%,#0d5c6322 0%,transparent 50%), linear-gradient(160deg,#200c35 0%,#0d0618 100%); }
+  .fav-title { text-align:center; margin-bottom:3rem; }
+  .fav-title h2 { font-family:'Cormorant Garamond',serif; font-size:clamp(2rem,4vw,3rem); font-weight:300; color:var(--white); }
+  .fav-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; max-width:850px; width:100%; }
+  .fav-card { padding:1.5rem; background:linear-gradient(135deg,rgba(13,92,99,0.2),rgba(107,63,160,0.12)); border:1px solid rgba(212,168,67,0.12); border-radius:16px; text-align:center; transition:all 0.3s; }
+  .fav-card:hover { transform:translateY(-5px); border-color:rgba(212,168,67,0.3); }
+  .fav-icon { font-size:2rem; margin-bottom:0.8rem; }
+  .fav-cat { font-family:'Cinzel',serif; font-size:0.6rem; letter-spacing:0.25em; color:var(--gold); text-transform:uppercase; margin-bottom:0.7rem; }
+  .fav-items { list-style:none; font-family:'Cormorant Garamond',serif; font-size:1rem; font-style:italic; color:rgba(253,233,162,0.8); line-height:2; }
+
+  /* WISHLIST */
+  #wishlist { background:radial-gradient(ellipse at 30% 70%,#8b1a4a22 0%,transparent 50%), linear-gradient(160deg,#0d0618 0%,#1a0a2e 100%); text-align:center; }
+  .wishlist-intro { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1rem; color:rgba(253,233,162,0.5); margin-top:0.3rem; margin-bottom:3rem; }
+  .wishlist-aesthetic { display:flex; flex-direction:column; gap:0; max-width:580px; width:100%; }
+  .wl-item {
+    display:flex; align-items:center; gap:1.5rem; padding:1.4rem 0;
+    border-bottom:1px solid rgba(212,168,67,0.1);
+    position:relative;
+  }
+  .wl-item:first-child { border-top:1px solid rgba(212,168,67,0.1); }
+  .wl-num { font-family:'Cinzel',serif; font-size:0.65rem; letter-spacing:0.2em; color:var(--gold); opacity:0.5; min-width:28px; }
+  .wl-diamond { font-size:0.5rem; color:var(--gold); opacity:0.6; flex-shrink:0; }
+  .wl-text { font-family:'Cormorant Garamond',serif; font-size:1.15rem; font-style:italic; color:var(--cream); flex:1; text-align:left; line-height:1.5; }
+  .wl-glow { position:absolute; left:0; top:50%; transform:translateY(-50%); width:2px; height:0; background:var(--gold); border-radius:2px; transition:height 0.4s ease; }
+  .wl-item:hover .wl-glow { height:100%; }
+  .wl-item:hover .wl-text { color:var(--gold-pale); }
+
+  /* QUIZ */
+  #quiz { background:linear-gradient(160deg,#0d0618 0%,#1a0a2e 100%); text-align:center; }
+  .quiz-title { margin-bottom:0.5rem; }
+  .quiz-title h2 { font-family:'Cormorant Garamond',serif; font-size:clamp(2rem,4vw,3rem); font-weight:300; color:var(--white); }
+  .quiz-subtitle { font-size:0.85rem; color:rgba(253,233,162,0.5); margin-bottom:2.5rem; letter-spacing:0.1em; }
+  .quiz-box { max-width:560px; width:100%; padding:2.5rem; background:rgba(107,63,160,0.1); border:1px solid rgba(212,168,67,0.2); border-radius:20px; }
+  .quiz-q { font-family:'Cormorant Garamond',serif; font-size:1.4rem; font-style:italic; color:var(--white); margin-bottom:1.5rem; min-height:3rem; }
+  .quiz-options { display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; margin-bottom:1.5rem; }
+  .quiz-btn { padding:0.8rem 1rem; background:rgba(212,168,67,0.08); border:1px solid rgba(212,168,67,0.2); border-radius:10px; color:var(--cream); font-family:'Cormorant Garamond',serif; font-size:1rem; cursor:pointer; transition:all 0.3s; }
+  .quiz-btn:hover { background:rgba(212,168,67,0.2); border-color:var(--gold); }
+  .quiz-btn.correct { background:rgba(13,92,99,0.4); border-color:#0d5c63; color:#7fdbdf; }
+  .quiz-btn.wrong { background:rgba(139,26,74,0.4); border-color:#8b1a4a; color:#e8a0b4; }
+  .quiz-feedback { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.1rem; color:var(--gold-light); min-height:1.5rem; margin-bottom:1rem; }
+  .quiz-score { font-family:'Cinzel',serif; font-size:0.7rem; letter-spacing:0.2em; color:var(--gold); text-transform:uppercase; }
+  .quiz-next-btn { margin-top:1rem; padding:0.7rem 2rem; background:linear-gradient(135deg,var(--gold),var(--gold-light)); border:none; border-radius:50px; color:var(--deep-purple); font-family:'Cinzel',serif; font-size:0.7rem; letter-spacing:0.2em; cursor:pointer; text-transform:uppercase; transition:all 0.3s; display:none; }
+  .quiz-next-btn:hover { opacity:0.85; transform:scale(1.03); }
+
+  /* WISHES & ADVICE */
+  #messages { background:radial-gradient(ellipse at 40% 50%,#3d1a6e33 0%,transparent 60%), linear-gradient(160deg,#200c35 0%,#0d0618 100%); }
+  .messages-tabs { display:flex; gap:0; margin-bottom:2.5rem; border:1px solid rgba(212,168,67,0.2); border-radius:12px; overflow:hidden; }
+  .msg-tab { flex:1; padding:0.8rem; background:transparent; border:none; color:rgba(253,233,162,0.5); font-family:'Cinzel',serif; font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; cursor:pointer; transition:all 0.3s; }
+  .msg-tab.active { background:rgba(212,168,67,0.12); color:var(--gold-light); }
+  .messages-form { max-width:560px; width:100%; margin-bottom:2.5rem; }
+  .messages-form input, .messages-form textarea { width:100%; background:rgba(212,168,67,0.05); border:1px solid rgba(212,168,67,0.2); border-radius:10px; padding:0.9rem 1.2rem; color:var(--cream); font-family:'Cormorant Garamond',serif; font-size:1rem; outline:none; margin-bottom:1rem; transition:border-color 0.3s; resize:none; }
+  .messages-form input::placeholder, .messages-form textarea::placeholder { color:rgba(253,233,162,0.3); font-style:italic; }
+  .messages-form input:focus, .messages-form textarea:focus { border-color:var(--gold); }
+  .messages-form textarea { height:100px; }
+  .messages-submit { width:100%; padding:0.9rem; background:linear-gradient(135deg,var(--royal-purple),var(--mid-purple)); border:1px solid rgba(212,168,67,0.3); border-radius:10px; color:var(--gold-pale); font-family:'Cinzel',serif; font-size:0.7rem; letter-spacing:0.25em; text-transform:uppercase; cursor:pointer; transition:all 0.3s; }
+  .messages-submit:hover { opacity:0.85; transform:translateY(-2px); }
+  .messages-wall { max-width:700px; width:100%; display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:1rem; }
+  .msg-card { padding:1.2rem; background:rgba(107,63,160,0.1); border:1px solid rgba(212,168,67,0.1); border-radius:12px; animation:popIn 0.4s ease; }
+  .msg-card.advice-card { background:rgba(13,92,99,0.1); border-color:rgba(13,92,99,0.25); }
+  .msg-name { font-family:'Cinzel',serif; font-size:0.6rem; letter-spacing:0.2em; color:var(--gold); text-transform:uppercase; margin-bottom:0.5rem; }
+  .msg-text { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:0.95rem; color:rgba(253,233,162,0.8); line-height:1.6; }
+
+  /* GRATITUDE */
+  #gratitude { background:linear-gradient(160deg,#0d0618 0%,#1a0a2e 100%); text-align:center; }
+  .grat-title { margin-bottom:3rem; }
+  .grat-title h2 { font-family:'Cormorant Garamond',serif; font-size:clamp(2rem,4vw,3rem); font-weight:300; color:var(--white); }
+  .grat-grid { display:flex; flex-wrap:wrap; gap:1.2rem; justify-content:center; max-width:800px; }
+  .grat-card { padding:1.3rem 1.6rem; background:linear-gradient(135deg,rgba(212,168,67,0.08),rgba(107,63,160,0.1)); border:1px solid rgba(212,168,67,0.15); border-radius:100px; transition:all 0.3s; }
+  .grat-card:hover { background:rgba(212,168,67,0.15); transform:scale(1.05); }
+  .grat-name { font-family:'Cormorant Garamond',serif; font-size:1.05rem; color:var(--cream); font-style:italic; }
+  .grat-role { font-family:'Cinzel',serif; font-size:0.55rem; letter-spacing:0.2em; color:var(--gold); text-transform:uppercase; margin-top:0.2rem; }
+
+  /* CLOSING */
+  #closing { background:radial-gradient(ellipse at 50% 50%,#3d1a6e55 0%,transparent 70%), linear-gradient(160deg,#1a0a2e 0%,#0d0618 100%); text-align:center; }
+  .closing-main { font-family:'Cormorant Garamond',serif; font-size:clamp(2rem,5vw,4rem); font-weight:300; color:var(--white); line-height:1.3; margin-bottom:1.5rem; }
+  .closing-main em { color:var(--gold-light); font-style:italic; }
+  .closing-sub { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.15rem; color:rgba(253,233,162,0.65); max-width:480px; line-height:1.8; }
+  .closing-signature { margin-top:5rem; font-family:'Cinzel',serif; font-size:0.65rem; letter-spacing:0.4em; color:rgba(212,168,67,0.4); text-transform:uppercase; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes scrollPulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  @keyframes popIn { from{opacity:0;transform:scale(0.9)} to{opacity:1;transform:scale(1)} }
+  .reveal { opacity:0; transform:translateY(30px); transition:opacity 0.8s ease, transform 0.8s ease; }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+
+  /* RESPONSIVE */
+  @media(max-width:700px){
+    nav{gap:0.6rem;padding:0.8rem 1rem;}
+    .about-grid{grid-template-columns:1fr;gap:2rem;}
+    .timeline-line{left:20px;}
+    .tl-item,.tl-item:nth-child(odd){flex-direction:column;text-align:left;padding-left:50px;}
+    .tl-dot{left:20px;}
+    .tl-content{width:100%;}
+    .goals-cols{grid-template-columns:1fr;}
+    .fav-grid{grid-template-columns:1fr 1fr;}
+    .media-grid{grid-template-columns:repeat(2,1fr);}
+    .quiz-options{grid-template-columns:1fr;}
+  }
+  @media(max-width:480px){
+    .fav-grid{grid-template-columns:1fr;}
+    .media-grid{grid-template-columns:repeat(2,1fr);}
+  }
+</style>
+</head>
+<body>
+<canvas id="stars-canvas"></canvas>
+
+<nav>
+  <a href="#hero">Home</a>
+  <a href="#about">About</a>
+  <a href="#media">Photos & Videos</a>
+  <a href="#timeline">Journey</a>
+  <a href="#name-meaning">My Name</a>
+  <a href="#things">20 Things</a>
+  <a href="#faith">Faith</a>
+  <a href="#goals">Goals</a>
+  <a href="#favorites">Favorites</a>
+  <a href="#wishlist">Wishlist</a>
+  <a href="#quiz">Quiz</a>
+  <a href="#messages">Wishes & Advice</a>
+  <a href="#gratitude">Gratitude</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <p class="hero-chapter">Chapter 20</p>
+  <h1 class="hero-name">Feranmi Dara<span>Ojerinde</span></h1>
+  <p class="hero-date">08 · February · 2007</p>
+  <div class="divider" style="opacity:0;animation:fadeUp 1s ease 1s forwards"></div>
+  <p class="hero-quote">"A story of grace, growth, and becoming."</p>
+  <div class="hero-scroll"><span class="scroll-text">Explore</span><div class="scroll-line"></div></div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid reveal">
+    <div class="about-text">
+      <p class="section-label">Who She Is</p>
+      <h2>She is <em>grace</em> with quiet strength.</h2>
+      <p>Twenty years of a life built by faith, shaped by love, and pointed toward greatness. Feranmi Dara is the girl who shows up — in rooms, in moments, in prayers — and changes the atmosphere.</p>
+      <p> A believer with a builder's hands. A becoming tech girl with a poet's soul. Chapter 20 is just the beginning.</p>
+    </div>
+    <div class="about-facts">
+      <div class="fact-item"><div class="fact-label">Full Name</div><div class="fact-value">Ojerinde Feranmi Dara</div></div>
+      <div class="fact-item"><div class="fact-label">Birthday</div><div class="fact-value">8th of February</div></div>
+      <div class="fact-item"><div class="fact-label">Age</div><div class="fact-value">Twenty — Chapter 20</div></div>
+      <div class="fact-item"><div class="fact-label">Identity</div><div class="fact-value"> Believer. Becoming. Tech girl.</div></div>
+      <div class="fact-item"><div class="fact-label">Superpower</div><div class="fact-value">Turning dreams into builds.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PHOTOS & VIDEOS -->
+<section id="media">
+  <div class="media-title reveal">
+    <p class="section-label">Her Moments</p>
+    <h2>Photos & Videos</h2>
+    <div class="divider"></div>
+  </div>
+  <div class="media-type-tabs reveal">
+    <button class="mtype-btn active" onclick="setMediaType('all',this)">All</button>
+    <button class="mtype-btn" onclick="setMediaType('photo',this)">📷 Photos</button>
+    <button class="mtype-btn" onclick="setMediaType('video',this)">🎥 Videos</button>
+  </div>
+  <div class="media-cat-tabs reveal">
+    <button class="mcat-btn active" onclick="setMediaCat('all',this)">All</button>
+    <button class="mcat-btn" onclick="setMediaCat('childhood',this)">Childhood</button>
+    <button class="mcat-btn" onclick="setMediaCat('teenage',this)">Teenage</button>
+    <button class="mcat-btn" onclick="setMediaCat('campus',this)">Campus</button>
+    <button class="mcat-btn" onclick="setMediaCat('family',this)">Family</button>
+    <button class="mcat-btn" onclick="setMediaCat('photoshoot',this)">Photoshoot</button>
+    <button class="mcat-btn" onclick="setMediaCat('memories',this)">Memories</button>
+  </div>
+  <div class="media-grid reveal" id="media-grid"></div>
+  <input type="file" class="file-input-hidden" id="media-file-input" accept="image/*,video/*">
+</section>
+
+<!-- TIMELINE -->
+<section id="timeline">
+  <div class="timeline-title reveal"><p class="section-label">Her Journey</p><h2>The Story So Far</h2><div class="divider"></div></div>
+  <div class="timeline-wrap reveal">
+    <div class="timeline-line"></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-year">2007</div><div class="tl-event">She arrived.</div><div class="tl-note">On the 8th of February, the world received a gift it didn't fully understand yet.</div></div></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-year">Childhood</div><div class="tl-event">Growing up graceful.</div><div class="tl-note">Curious eyes. Big laughter. A heart that already knew how to love people well.</div></div></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-year">Secondary School</div><div class="tl-event">Finding her voice.</div><div class="tl-note">Books, friendships, and the slow discovery of what she was made for.</div></div></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-year">University</div><div class="tl-event">She entered campus.</div><div class="tl-note">New environment. New version of herself. Still rooted. Still faithful. Still her.</div></div></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-year">Faith</div><div class="tl-event">Rooted and Rising.</div><div class="tl-note">She is grace with His light and His mercy. She is grace with purpose in Christ.</div></div></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-year">The Tech Era</div><div class="tl-event">She chose to build.</div><div class="tl-note">Code became her language. Tech became her space. She claimed it fully.</div></div></div>
+    <div class="tl-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-year">2026 → 20</div><div class="tl-event">Chapter 20 begins.</div><div class="tl-note">Still becoming. She built her own birthday app. That alone says everything.</div></div></div>
+  </div>
+</section>
+
+<!-- NAME MEANING -->
+<section id="name-meaning">
+  <div class="reveal"><p class="section-label">Born With Purpose</p><h2 style="font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,4vw,3rem);font-weight:300;color:var(--white);margin-bottom:0.5rem">The Meaning of Her Name</h2><div class="divider"></div></div>
+  <div class="name-cards reveal">
+    <div class="name-card"><div class="name-word">First Name</div><div class="name-big">Oluwaferanmi</div><div class="name-meaning-text">"God loves me" — Before she ever spoke a word, heaven had already declared that she was deeply loved by God, wrapped in mercy, favor, and unshaken care..</div><div class="name-origin">Yoruba origin · Nigeria</div></div>
+    <div class="name-card"><div class="name-word">Middle Name</div><div class="name-big">Olúwadárà</div><div class="name-meaning-text">"God performs wonder" — She is living proof that God still performs wonders, turning ordinary moments into testimonies and writing beauty into every chapter of her story..</div><div class="name-origin">Yoruba origin · Nigeria</div></div>
+    <div class="name-card"><div class="name-word">Surname</div><div class="name-big">Ojerinde</div><div class="name-meaning-text">"The masquerade returned on foot" — She carries a name born from mystery and return. A reminder that even after long journeys, strength always finds its way home with dignity and purpose.
+.</div><div class="name-origin">Yoruba origin · Nigeria</div></div>
+  </div>
+</section>
+
+<!-- 20 THINGS -->
+<section id="things">
+  <div class="things-title reveal"><p class="section-label">Know Her Better</p><h2>20 Things About Feranmi</h2><div class="divider"></div></div>
+  <div class="things-grid reveal">
+    <div class="thing-card"><span class="thing-num">01</span><span class="thing-text"><strong>Faith</strong>She leads with God. Everything else follows.</span></div>
+    <div class="thing-card"><span class="thing-num">02</span><span class="thing-text"><strong>Identity</strong>A becoming tech girl with a poet's soul.</span></div>
+    <div class="thing-card"><span class="thing-num">03</span><span class="thing-text"><strong>Superpower</strong>She makes people feel deeply seen.</span></div>
+    <div class="thing-card"><span class="thing-num">04</span><span class="thing-text"><strong>Aesthetic</strong>Bold. Rich. Intentional.</span></div>
+    <div class="thing-card"><span class="thing-num">05</span><span class="thing-text"><strong>Biggest lesson</strong>Growth is not linear — and that's beautiful.</span></div>
+    <div class="thing-card"><span class="thing-num">06</span><span class="thing-text"><strong>Secret skill</strong>She notices the details everyone else misses.</span></div>
+    <div class="thing-card"><span class="thing-num">07</span><span class="thing-text"><strong>Dream</strong>To build things that matter and last.</span></div>
+    <div class="thing-card"><span class="thing-num">08</span><span class="thing-text"><strong>Habit</strong>Turning ordinary moments into memories.</span></div>
+    <div class="thing-card"><span class="thing-num">09</span><span class="thing-text"><strong>Love language</strong>Quality time and thoughtful words.</span></div>
+    <div class="thing-card"><span class="thing-num">10</span><span class="thing-text"><strong>Core belief</strong>Everything she's been through was preparation.</span></div>
+    <div class="thing-card"><span class="thing-num">11</span><span class="thing-text"><strong>Strength</strong>She keeps going even when it's hard.</span></div>
+    <div class="thing-card"><span class="thing-num">12</span><span class="thing-text"><strong>Campus life</strong>Building skills, bonds, and a future at once.</span></div>
+    <div class="thing-card"><span class="thing-num">13</span><span class="thing-text"><strong>Music</strong>Worship comes first. Always.</span></div>
+    <div class="thing-card"><span class="thing-num">14</span><span class="thing-text"><strong>She'll admit</strong>She's still figuring things out — and that's okay.</span></div>
+    <div class="thing-card"><span class="thing-num">15</span><span class="thing-text"><strong>Her people</strong>She would do anything for those she loves.</span></div>
+    <div class="thing-card"><span class="thing-num">16</span><span class="thing-text"><strong>Vibe</strong>Quiet strength. Loud joy.</span></div>
+    <div class="thing-card"><span class="thing-num">17</span><span class="thing-text"><strong>At 20</strong>She is more herself than she has ever been.</span></div>
+    <div class="thing-card"><span class="thing-num">18</span><span class="thing-text"><strong>Word for the decade</strong>Flourish.</span></div>
+    <div class="thing-card"><span class="thing-num">19</span><span class="thing-text"><strong>What she gives</strong>Grace, presence, and warmth to every room.</span></div>
+    <div class="thing-card"><span class="thing-num">20</span><span class="thing-text"><strong>The truth</strong>The best chapters of her story are still unwritten.</span></div>
+  </div>
+</section>
+
+<!-- FAITH -->
+<section id="faith">
+  <div class="reveal"><p class="section-label">Ebenezer</p><h2 style="font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,4vw,3rem);font-weight:300;color:var(--white);margin-bottom:0.5rem">Thus Far Has the Lord Helped</h2><div class="divider"></div></div>
+  <p class="faith-verse reveal">"For I know the plans I have for you, declares the Lord, plans to prosper you and not to harm you, plans to give you hope and a future."</p>
+  <p class="faith-ref reveal">Jeremiah 29:11</p>
+  <div class="divider reveal"></div>
+  <p class="faith-verse reveal" style="font-size:clamp(1.1rem,2.5vw,1.7rem);margin-top:1rem">"She is clothed with strength and dignity, and she laughs without fear of the future."</p>
+  <p class="faith-ref reveal">Proverbs 31:25</p>
+  <div style="margin-top:3rem" class="reveal"><div class="ebenezer">EBENEZER</div><div class="ebenezer-sub">Twenty years of faithfulness. Counted. Celebrated. Remembered.</div></div>
+</section>
+
+<!-- GOALS -->
+<section id="goals">
+  <div class="goals-wrap">
+    <div class="goals-title reveal"><p class="section-label">The Next Chapter</p><h2>Goals for My 20s</h2><div class="divider"></div></div>
+    <div class="goals-cols reveal">
+      <div class="goal-category"><div class="goal-cat-label">💻 Tech</div><ul class="goal-list"><li>Ship a real-world product</li><li>Master my core stack deeply</li><li>Build a portfolio that speaks</li><li>Land a role I'm proud of</li><li>Mentor someone younger</li></ul></div>
+      <div class="goal-category"><div class="goal-cat-label">🙏 Spiritual</div><ul class="goal-list"><li>Know God more intimately</li><li>Finish the Bible cover to cover</li><li>Build a consistent prayer life</li><li>Serve faithfully where planted</li><li>Live out my faith publicly</li></ul></div>
+      <div class="goal-category"><div class="goal-cat-label">📚 Growth</div><ul class="goal-list"><li>Read 12 books this year</li><li>Study and finish strong</li><li>Travel somewhere new</li><li>Take one bold creative risk</li></ul></div>
+      <div class="goal-category"><div class="goal-cat-label">💛 Character</div><ul class="goal-list"><li>Choose peace over reaction</li><li>Stay soft in a hard world</li><li>Set boundaries with love</li><li>Celebrate others genuinely</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAVORITES -->
+<section id="favorites">
+  <div class="fav-title reveal"><p class="section-label">Her World</p><h2>Feranmi's Favorites</h2><div class="divider"></div></div>
+  <div class="fav-grid reveal">
+    <div class="fav-card"><div class="fav-icon">🎵</div><div class="fav-cat">Music</div><ul class="fav-items"><li>Worship songs</li><li>Gospel</li></ul></div>
+    <div class="fav-card"><div class="fav-icon">📖</div><div class="fav-cat">Reading</div><ul class="fav-items"><li>The Bible</li><li>Self-development</li><li>Tech books</li></ul></div>
+    <div class="fav-card"><div class="fav-icon">🍽️</div><div class="fav-cat">Food</div><ul class="fav-items"><li>Poundo rice</li><li>Puff puff</li><li>Efo riro</li><li>Zobo</li></ul></div>
+    <div class="fav-card"><div class="fav-icon">💻</div><div class="fav-cat">Tech Stack</div><ul class="fav-items"><li>Frontend dev</li><li>Building things</li><li>Creative code</li></ul></div>
+    <div class="fav-card"><div class="fav-icon">🌍</div><div class="fav-cat">Dreams</div><ul class="fav-items"><li>Travel the world</li><li>Build a startup</li><li>Change lives</li><li>Impact Africa</li></ul></div>
+    <div class="fav-card"><div class="fav-icon">✨</div><div class="fav-cat">Vibes</div><ul class="fav-items"><li>Elegant spaces</li><li>Deep conversations</li><li>Cozy nights in</li><li>Purple & Blue everything</li></ul></div>
+  </div>
+</section>
+
+<!-- WISHLIST — EDIT THE ITEMS BELOW -->
+<section id="wishlist">
+  <div class="reveal"><p class="section-label">Birthday Wishlist</p><h2 style="font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,4vw,3rem);font-weight:300;color:var(--white)">What I'm Wishing For</h2><div class="divider"></div></div>
+  <p class="wishlist-intro reveal">A little guide for the people who love me 🎁</p>
+  <div class="wishlist-aesthetic reveal">
+    <!-- ✏️ EDIT THESE ITEMS — add or remove as many as you like -->
+    <div class="wl-item"><div class="wl-glow"></div><span class="wl-num">01</span><span class="wl-diamond">◆</span><span class="wl-text">A beautiful journal or planner</span></div>
+    <div class="wl-item"><div class="wl-glow"></div><span class="wl-num">02</span><span class="wl-diamond">◆</span><span class="wl-text">Wireless earbuds</span></div>
+    <div class="wl-item"><div class="wl-glow"></div><span class="wl-num">03</span><span class="wl-diamond">◆</span><span class="wl-text">A meaningful book</span></div>
+    <div class="wl-item"><div class="wl-glow"></div><span class="wl-num">04</span><span class="wl-diamond">◆</span><span class="wl-text">Perfume / body mist</span></div>
+    <div class="wl-item"><div class="wl-glow"></div><span class="wl-num">05</span><span class="wl-diamond">◆</span><span class="wl-text">Prayers</span></div>
+    <div class="wl-item"><div class="wl-glow"></div><span class="wl-num">06</span><span class="wl-diamond">◆</span><span class="wl-text">Big Acrylic frame</span></div>
+    <div class="wl-item"><div class="wl-glow"></div><span class="wl-num">07</span><span class="wl-diamond">◆</span><span class="wl-text">Money</span></div>
+    <div class="wl-item"><div class="wl-glow"></div><span class="wl-num">08</span><span class="wl-diamond">◆</span><span class="wl-text">Polaroid/Mini camera</span></div>
+    <div class="wl-item"><div class="wl-glow"></div><span class="wl-num">09</span><span class="wl-diamond">◆</span><span class="wl-text">Bags</span></div>
+    <div class="wl-item"><div class="wl-glow"></div><span class="wl-num">10</span><span class="wl-diamond">◆</span><span class="wl-text">A surprise from someone I love</span></div>
+    <!-- ADD MORE ITEMS HERE using the same format above -->
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz">
+  <div class="quiz-title reveal"><p class="section-label">Test Yourself</p><h2>How Well Do You Know Feranmi?</h2></div>
+  <p class="quiz-subtitle reveal">5 questions. Be honest.</p>
+  <div class="quiz-box reveal">
+    <div class="quiz-q" id="quiz-question">Loading...</div>
+    <div class="quiz-options" id="quiz-options"></div>
+    <div class="quiz-feedback" id="quiz-feedback"></div>
+    <div class="quiz-score" id="quiz-score"></div>
+    <button class="quiz-next-btn" id="quiz-next">Next Question →</button>
+  </div>
+</section>
+
+<!-- WISHES & ADVICE -->
+<section id="messages">
+  <div class="reveal" style="text-align:center;width:100%">
+    <p class="section-label">Leave Your Love</p>
+    <h2 style="font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,4vw,3rem);font-weight:300;color:var(--white);margin-bottom:1.5rem">Wishes & Advice</h2>
+  </div>
+  <div class="messages-tabs reveal">
+    <button class="msg-tab active" id="tab-wishes" onclick="switchMsgTab('wishes')">💌 Birthday Wishes</button>
+    <button class="msg-tab" id="tab-advice" onclick="switchMsgTab('advice')">📖 Advice for My 20s</button>
+  </div>
+  <div class="messages-form reveal">
+    <input type="text" id="msg-name" placeholder="Your name..." maxlength="40"/>
+    <textarea id="msg-text" placeholder="Write your birthday wish for Feranmi..." id="msg-textarea"></textarea>
+    <button class="messages-submit" onclick="submitMessage()">Leave My Message ✦</button>
+  </div>
+  <div class="messages-wall" id="messages-wall">
+    <div class="msg-card"><div class="msg-name">A Friend</div><div class="msg-text">"May your 20s be everything you've prayed for and more. You deserve every good thing."</div></div>
+    <div class="msg-card advice-card"><div class="msg-name">Someone Who Knows</div><div class="msg-text">"Stay soft. The world will try to harden you — don't let it. Your softness is your power."</div></div>
+  </div>
+</section>
+
+<!-- GRATITUDE — EDIT BELOW -->
+<section id="gratitude">
+  <div class="grat-title reveal"><p class="section-label">With a Full Heart</p><h2>People I'm Grateful For</h2><div class="divider"></div></div>
+  <!-- ✏️ EDIT THESE — replace names and roles with your real people -->
+  <div class="grat-grid reveal">
+    <div class="grat-card"><div class="grat-name">Dad</div><div class="grat-role">For being my solid foundation</div></div>
+    <div class="grat-card"><div class="grat-name">Mum</div><div class="grat-role">For her endless love and sacrifice</div></div>
+    <div class="grat-card"><div class="grat-name">My Siblings</div><div class="grat-role">My first and forever friends</div></div>
+     <div class="grat-card"><div class="grat-name">My Friends</div><div class="grat-role">For seeing me fully and staying</div></div>
+    <div class="grat-card"><div class="grat-name">My Mentor</div><div class="grat-role">For pouring wisdom into my life</div></div>
+    <div class="grat-card"><div class="grat-name">My Church Family</div><div class="grat-role">For praying me through</div></div>
+    <div class="grat-card"><div class="grat-name">My Coursemates</div><div class="grat-role">For making campus feel like home</div></div>
+    <div class="grat-card"><div class="grat-name">God</div><div class="grat-role">Author, Keeper & Finisher</div></div>
+    <div class="grat-card"><div class="grat-name">You — Reading This</div><div class="grat-role">For being part of my story</div></div>
+  </div>
+</section>
+
+<!-- CLOSING -->
+<section id="closing">
+  <div class="reveal"><p class="section-label">And So It Begins</p></div>
+  <h2 class="closing-main reveal">Thank you for being<br>part of <em>my story.</em></h2>
+  <div class="divider reveal"></div>
+  <p class="closing-sub reveal">Twenty years. A thousand mercies. One beautiful, still-unfolding life.<br><br>The girl God kept is just getting started.</p>
+  <div style="margin-top:3rem" class="reveal">
+    <div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.8rem;color:var(--gold-light)">Still becoming.</div>
+    <div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.3rem;color:rgba(253,233,162,0.5);margin-top:0.3rem">Built by grace.</div>
+  </div>
+  <p class="closing-signature reveal">Chapter 20 · Feranmi Dara Ojerinde · 08.02.2026</p>
+</section>
+
+<script>
+// STARS
+const canvas = document.getElementById('stars-canvas');
+const ctx = canvas.getContext('2d');
+let stars = [];
+function resize(){ canvas.width=window.innerWidth; canvas.height=window.innerHeight; }
+resize(); window.addEventListener('resize', resize);
+function createStars(n){ stars=[]; for(let i=0;i<n;i++) stars.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*1.2,o:Math.random(),pulse:Math.random()*Math.PI*2}); }
+createStars(180);
+function animateStars(){ ctx.clearRect(0,0,canvas.width,canvas.height); stars.forEach(s=>{ s.pulse+=0.01; const op=0.3+0.5*Math.abs(Math.sin(s.pulse)); ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fillStyle=`rgba(240,201,106,${op*s.o})`; ctx.fill(); }); requestAnimationFrame(animateStars); }
+animateStars();
+
+// SCROLL REVEAL
+const reveals = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver((entries)=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } }); },{threshold:0.1});
+reveals.forEach(r=>obs.observe(r));
+
+// MEDIA GALLERY
+let mediaItems = [];
+let mediaTypeFilter = 'all';
+let mediaCatFilter = 'all';
+let pendingCat = 'memories';
+
+function buildMediaGrid(){
+  const grid = document.getElementById('media-grid');
+  grid.innerHTML = '';
+  const filtered = mediaItems.filter(m =>
+    (mediaTypeFilter==='all' || m.type===mediaTypeFilter) &&
+    (mediaCatFilter==='all' || m.cat===mediaCatFilter)
+  );
+  // show filled items + 4 empty upload slots
+  [...filtered, ...Array(4).fill(null)].forEach(item => {
+    const slot = document.createElement('div');
+    slot.className = 'media-slot';
+    if(item){
+      if(item.type==='photo'){
+        slot.innerHTML = `<img src="${item.src}"><input class="media-caption" placeholder="Add caption..." value="${item.caption||''}"><button class="remove-media" onclick="removeMedia(${item.id})">✕</button>`;
+        slot.querySelector('.media-caption').style.display='block';
+        slot.querySelector('.media-caption').oninput = function(){ const m=mediaItems.find(x=>x.id===item.id); if(m) m.caption=this.value; };
+      } else {
+        slot.innerHTML = `<video src="${item.src}" controls></video><span class="video-play-icon" style="display:none"></span><button class="remove-media" onclick="removeMedia(${item.id})">✕</button>`;
+      }
+    } else {
+      const cat = mediaCatFilter==='all'?'memories':mediaCatFilter;
+      slot.innerHTML = `<div class="upload-prompt"><div class="upload-icon">📁</div><div class="upload-label">Add Photo or Video</div></div>`;
+      slot.onclick = ()=>{ pendingCat=cat; document.getElementById('media-file-input').click(); };
+    }
+    grid.appendChild(slot);
+  });
+}
+
+document.getElementById('media-file-input').addEventListener('change', function(){
+  const file = this.files[0];
+  if(!file) return;
+  const isVideo = file.type.startsWith('video/');
+  const reader = new FileReader();
+  reader.onload = e => {
+    mediaItems.push({ id:Date.now(), src:e.target.result, type:isVideo?'video':'photo', cat:pendingCat, caption:'' });
+    buildMediaGrid();
+  };
+  reader.readAsDataURL(file);
+  this.value='';
+});
+
+function removeMedia(id){ mediaItems=mediaItems.filter(m=>m.id!==id); buildMediaGrid(); }
+function setMediaType(t,btn){ mediaTypeFilter=t; document.querySelectorAll('.mtype-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); buildMediaGrid(); }
+function setMediaCat(c,btn){ mediaCatFilter=c; document.querySelectorAll('.mcat-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); buildMediaGrid(); }
+buildMediaGrid();
+
+// QUIZ
+const quizData = [
+  {q:"What chapter is Feranmi stepping into?",options:["Chapter 18","Chapter 19","Chapter 20","Chapter 21"],answer:2,feedback:"Yes! Chapter 20 — the beginning of something extraordinary. ✨"},
+  {q:"What is Feranmi's birthday?",options:["14th February","8th February","1st March","20th January"],answer:1,feedback:"8th of February — a day the world got a gift. 🎂"},
+  {q:"What field is Feranmi building a career in?",options:["Medicine","Law","Technology","Finance"],answer:2,feedback:"Tech girl! She's building the future one line of code at a time. 💻"},
+  {q:"Which best describes Feranmi?",options:["Quiet & Grace with purpose","Mediocre","Just average","Undecided"],answer:0,feedback:"Grace with purpose — that's exactly her. 💜"},
+  {q:"What does Feranmi lead with above all else?",options:["Logic","Ambition","Faith","Popularity"],answer:2,feedback:"Faith first. Always has been. Always will be. 🙏"}
+];
+let currentQ=0, score=0, answered=false;
+function loadQuiz(){
+  const q=quizData[currentQ];
+  document.getElementById('quiz-question').textContent=q.q;
+  document.getElementById('quiz-feedback').textContent='';
+  document.getElementById('quiz-next').style.display='none';
+  document.getElementById('quiz-score').textContent=`Question ${currentQ+1} of ${quizData.length}`;
+  answered=false;
+  const opts=document.getElementById('quiz-options');
+  opts.innerHTML='';
+  q.options.forEach((opt,i)=>{ const btn=document.createElement('button'); btn.className='quiz-btn'; btn.textContent=opt; btn.onclick=()=>checkAnswer(i); opts.appendChild(btn); });
+}
+function checkAnswer(i){
+  if(answered)return; answered=true;
+  const q=quizData[currentQ];
+  document.querySelectorAll('.quiz-btn').forEach((b,idx)=>{ b.disabled=true; if(idx===q.answer) b.classList.add('correct'); else if(idx===i&&i!==q.answer) b.classList.add('wrong'); });
+  if(i===q.answer) score++;
+  document.getElementById('quiz-feedback').textContent=q.feedback;
+  const nb=document.getElementById('quiz-next'); nb.style.display='inline-block';
+  if(currentQ===quizData.length-1) nb.textContent='See My Score ✦';
+}
+document.getElementById('quiz-next').onclick=()=>{
+  currentQ++;
+  if(currentQ<quizData.length){ loadQuiz(); }
+  else {
+    const pct=Math.round((score/quizData.length)*100);
+    const msg=pct===100?"You really know her! 🌟":pct>=60?"Not bad! You pay attention. 💜":"Time to know her better! 😄";
+    document.querySelector('.quiz-box').innerHTML=`<div style="padding:1rem"><div style="font-family:'Cinzel',serif;font-size:0.7rem;letter-spacing:0.3em;color:var(--gold);text-transform:uppercase;margin-bottom:1rem">Your Result</div><div style="font-family:'Cormorant Garamond',serif;font-size:4rem;color:var(--gold-light);line-height:1">${score}/${quizData.length}</div><div style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-style:italic;color:var(--cream);margin:0.8rem 0">${msg}</div><button class="quiz-next-btn" style="display:inline-block;margin-top:1rem" onclick="location.reload()">Try Again</button></div>`;
+  }
+};
+loadQuiz();
+
+// WISHES & ADVICE
+let currentMsgTab = 'wishes';
+function switchMsgTab(tab){
+  currentMsgTab=tab;
+  document.getElementById('tab-wishes').classList.toggle('active',tab==='wishes');
+  document.getElementById('tab-advice').classList.toggle('active',tab==='advice');
+  const ta=document.getElementById('msg-text');
+  ta.placeholder=tab==='wishes'?"Write your birthday wish for Feranmi...":"Share a piece of advice for her 20s...";
+}
+function submitMessage(){
+  const name=document.getElementById('msg-name').value.trim();
+  const text=document.getElementById('msg-text').value.trim();
+  if(!name||!text) return;
+  const wall=document.getElementById('messages-wall');
+  const card=document.createElement('div');
+  card.className='msg-card'+(currentMsgTab==='advice'?' advice-card':'');
+  card.innerHTML=`<div class="msg-name">${name}</div><div class="msg-text">"${text}"</div>`;
+  wall.insertBefore(card,wall.firstChild);
+  document.getElementById('msg-name').value='';
+  document.getElementById('msg-text').value='';
+}
+</script>
+</body>
+</html>
